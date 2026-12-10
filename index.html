@@ -45,6 +45,7 @@ main{max-width:640px;margin:0 auto;padding:0 24px 100px}
 .cat{margin:56px 0 0;font-size:14px;font-weight:700;color:var(--green)}
 .title{margin:12px 0 0;font-size:30px;line-height:1.35;font-weight:900;color:var(--blue);letter-spacing:-1.2px;white-space:nowrap}
 .desc{margin:28px auto 0;max-width:30em;font-size:17px;line-height:1.85;color:var(--sub);word-break:keep-all}
+.desc.pre{white-space:pre-line}
 .actions{margin-top:64px;width:100%;max-width:380px;display:flex;align-items:center;gap:10px}
 .copy{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;height:58px;border:0;border-radius:16px;background:var(--btn);color:var(--btn-ink);font-size:17px;font-weight:700;cursor:pointer;transition:background .2s,transform .1s}
 .copy:active{transform:scale(.98)}
@@ -147,7 +148,10 @@ const T = {
      m1:"Мои рабочие часы",m2:"Календарь",m3:"Переводчик",soon:"Скоро",soonToast:"Скоро будет доступно",
      foot:"Оценка рисков на площадке",dev:"Автор"}
 };
-const CAT_RU={"공통":"Общее","설치":"Монтаж","해체":"Демонтаж","손전달·운반":"Передача и переноска","고소·생명줄":"Высота и страховка","블록 안쪽":"Внутри блока","병행작업":"Совместные работы","여름":"Лето","겨울":"Зима"};
+// 기간 한정 고정 문구 (이 날짜까지 모든 사람에게 이 문구만 나오고, 다음 날부터 원래대로 돌아감)
+const FIXED={until:"2026-12-31", c:"12월 필수", t:"1분 자기안전 실천활동",
+ d:"나를 위한 50초, 동료를 위한 10초\n오전 작업 전, 휴식 후\n오후 작업 전, 휴식 후\n작업 종료 시, 동료를 위해(상호챙김) 10초씩\n상하좌우앞뒤 확인"};
+const CAT_RU={"12월 필수":"Обязательно в декабре","공통":"Общее","설치":"Монтаж","해체":"Демонтаж","손전달·운반":"Передача и переноска","고소·생명줄":"Высота и страховка","블록 안쪽":"Внутри блока","병행작업":"Совместные работы","여름":"Лето","겨울":"Зима"};
 
 // 계절 추천 기간: 여름 7/1~9/15, 겨울 12~2월
 function inSeason(cat,d){
@@ -178,6 +182,7 @@ const TODAY=now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
 const WD=["일","월","화","수","목","금","토"];
 const lastUsed=t=>{ const a=S.log[t]; return a&&a.length?a.slice().sort().pop():null; };
 const daysAgo=s=>Math.round((new Date(TODAY)-new Date(s))/86400000);
+const FIXED_ON=TODAY<=FIXED.until;
 const md=s=>{ const p=s.split("-"); return (+p[1])+"."+(+p[2]); };
 
 function seeded(str){ let h=2166136261; for(const ch of str){ h^=ch.charCodeAt(0); h=Math.imul(h,16777619);} return ()=>{ h^=h<<13; h^=h>>>17; h^=h<<5; return ((h>>>0)%100000)/100000; }; }
@@ -231,16 +236,16 @@ const catLabel=c=>LANG==="ru"?c+" · "+(CAT_RU[c]||""):c;
 
 let armed=false, armTimer;
 function renderRisk(main){
-  const it=todayPick(); const done=(S.log[it.t]||[]).includes(TODAY);
+  const it=FIXED_ON?FIXED:todayPick(); const done=(S.log[it.t]||[]).includes(TODAY);
   const hero=el("section","hero");
-  hero.append(el("p","date",dateLabel()), el("p","cat",catLabel(it.c)), el("h1","title",it.t), el("p","desc",it.d));
+  hero.append(el("p","date",dateLabel()), el("p","cat",catLabel(it.c)), el("h1","title",it.t), el("p","desc"+(FIXED_ON?" pre":""),it.d));
   const a=el("div","actions");
   const cp=el("button","copy"+(done?" done":"")); cp.type="button";
   cp.innerHTML=(done?SV_CHECK:SV_COPY)+"<span></span>"; cp.querySelector("span").textContent=done?L().done:L().copy;
   cp.onclick=()=>copyItem(it);
   const sw=el("button","swap"); sw.type="button"; sw.innerHTML=SV_SWAP; sw.setAttribute("aria-label",L().swap);
   sw.onclick=()=>{ skipped.push(it.t); S.pick[TODAY]=choose(skipped); save(); render(); };
-  a.append(cp,sw); hero.append(a);
+  FIXED_ON?a.append(cp):a.append(cp,sw); hero.append(a);
   const mb=el("button","more",L().recent); mb.type="button"; mb.onclick=()=>{ const t=document.getElementById("recentSec"); if(t) t.scrollIntoView({behavior:"smooth",block:"start"}); }; hero.append(mb);
   main.append(hero);
 
