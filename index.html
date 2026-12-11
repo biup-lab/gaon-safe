@@ -7,7 +7,7 @@
 <title>가온산업</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Montserrat:wght@700;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
   --blue:#003087; --navy:#002554; --green:#008233; --green-2:#00AD1D;
@@ -115,9 +115,32 @@ button:focus-visible{outline:3px solid var(--green-2);outline-offset:2px}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media (max-width:360px){.title{font-size:26px}}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+#intro{position:fixed;inset:0;z-index:999;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:"Montserrat",sans-serif;cursor:pointer;transition:opacity .4s ease!important}
+#intro.out{opacity:0}
+#intro .lg,#intro .tg{opacity:0;animation:introIn 1.2s ease forwards}
+#intro .tg{animation-delay:.3s}
+#intro .n{font-size:56px;font-weight:900;color:var(--blue);line-height:1;letter-spacing:-1px}
+#intro .n2{font-size:16px;font-weight:700;color:var(--blue);letter-spacing:7px;margin-top:8px;text-align:center;padding-left:7px}
+#intro .tg{font-size:13px;font-weight:700;color:var(--green);letter-spacing:3px;margin-top:22px}
+@keyframes introIn{0%{opacity:0;transform:scale(.9)}50%{opacity:1;transform:scale(1)}100%{opacity:1;transform:scale(1)}}
 </style>
 </head>
 <body>
+<div id="intro" aria-hidden="true"><div class="lg"><div class="n">GAON</div><div class="n2">INDUSTRIAL</div></div><div class="tg">SAFETY FIRST</div></div>
+<script>
+// 시작 애니메이션: 하루에 한 번만 (같은 날 다시 열면 안 나옴), 누르면 바로 넘어감
+(function(){
+  var el=document.getElementById("intro"), d=new Date();
+  var today=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(), seen="";
+  try{ seen=localStorage.getItem("gs-intro")||""; }catch(e){}
+  if(seen===today){ el.remove(); return; }
+  try{ localStorage.setItem("gs-intro",today); }catch(e){}
+  var gone=false;
+  function close(){ if(gone) return; gone=true; el.classList.add("out"); setTimeout(function(){ el.remove(); },400); }
+  el.addEventListener("click",close);
+  setTimeout(close,1700);
+})();
+</script>
 <header class="bar"><div class="bar-in">
   <button type="button" class="main-tab" id="mainTab" data-v="risk"></button>
   <div class="right">
