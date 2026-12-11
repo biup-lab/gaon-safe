@@ -21,7 +21,7 @@ body{margin:0;background:var(--page);color:var(--ink);font-family:"Noto Sans KR"
 button{font:inherit;color:inherit}
 
 .bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--page);border-bottom:1px solid var(--line)}
-.bar-in{max-width:640px;margin:0 auto;padding:0 12px 0 18px;display:flex;align-items:center;justify-content:space-between;gap:8px;height:58px}
+.bar-in{max-width:640px;margin:0 auto;padding:0 12px 0 18px;display:flex;align-items:center;justify-content:flex-end;gap:8px;height:58px}
 .main-tab,.seg button{border:1.5px solid var(--line);background:var(--page);color:var(--sub);border-radius:999px;padding:7px 13px;font-size:14px;font-weight:700;letter-spacing:-.4px;white-space:nowrap;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05);transition:background .15s,color .15s,border-color .15s}
 .main-tab{font-size:15px;font-weight:900}
 .main-tab:active,.seg button:active{transform:scale(.97)}
@@ -154,7 +154,6 @@ button:focus-visible{outline:3px solid var(--green-2);outline-offset:2px}
 })();
 </script>
 <header class="bar"><div class="bar-in">
-  <button type="button" class="main-tab" id="mainTab" data-v="risk"></button>
   <div class="right">
     <div class="seg" role="tablist" id="seg">
       <button type="button" role="tab" data-v="rule"></button>
@@ -281,7 +280,14 @@ const SV_SWAP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 
 let view="risk";
 const seg=document.getElementById("seg");
-document.querySelectorAll("#seg button, #mainTab").forEach(b=>b.onclick=()=>{ view=b.dataset.v; if(view==="one") ONE_VIEW="poster"; if(view==="rule") JD_VIEW="crew"; render(); window.scrollTo({top:0}); });
+// 위쪽 버튼: 누르면 그 화면, 같은 버튼을 다시 누르거나 휴대폰 뒤로가기를 누르면 첫 화면(위험성평가)으로
+function goView(v){ view=v; if(view==="one") ONE_VIEW="poster"; if(view==="rule") JD_VIEW="crew"; render(); window.scrollTo({top:0}); }
+document.querySelectorAll("#seg button").forEach(b=>b.onclick=()=>{
+  if(view===b.dataset.v){ history.state&&history.state.v?history.back():goView("risk"); return; }
+  if(view==="risk") history.pushState({v:b.dataset.v},""); else history.replaceState({v:b.dataset.v},"");
+  goView(b.dataset.v);
+});
+window.addEventListener("popstate",e=>{ goView(e.state&&e.state.v?e.state.v:"risk"); });
 const LANGS=[["ko","KO","한국어"],["ru","RU","Русский"]]; // 언어 추가 시 여기에 한 줄
 function setLang(k){ LANG=k; try{ localStorage.setItem("jokjang-lang",LANG); }catch(e){} render(); }
 
@@ -454,7 +460,6 @@ function renderMenu(main){
 function render(){
   document.documentElement.lang=LANG;
   const TAB={risk:L().tabRisk,rule:L().tabRule,one:L().tabOne,menu:L().tabMenu};
-  const mt=document.getElementById("mainTab"); mt.textContent=L().tabRisk; mt.setAttribute("aria-selected", view==="risk"?"true":"false");
   seg.querySelectorAll("button").forEach(b=>{ b.textContent=TAB[b.dataset.v]; b.setAttribute("aria-selected", b.dataset.v===view?"true":"false"); });
   const main=document.getElementById("main"); main.innerHTML="";
   view==="rule"?renderRuleBook(main):view==="one"?renderOneMin(main):renderRisk(main);
