@@ -355,9 +355,44 @@ function renderRuleBook(main){
   main.append(el("div","jd-stripe"));
 }
 
+const ONE_STEPS=[
+ ["오전 작업 전","장갑 등 보호구 착용 확인"],
+ ["오전 휴식 후","보호안경 착용, 작업환경 변화 확인"],
+ ["일과 중","안전벨트 등 안전상태 확인"],
+ ["오후 작업 전","작업방법과 위험요인 재확인"],
+ ["오후 휴식 후","안전화 착용·상태 확인"],
+ ["작업 종료 시","동료와 함께 남은 위험요인 점검"]
+];
+let ONE_VIEW="poster"; try{ ONE_VIEW=localStorage.getItem("one-view")||"poster"; }catch(e){}
 function renderOneMin(main){
-  const img=el("img","jd-poster"); img.src="one-minute.jpg"; img.alt="1분 자기안전 실천활동 포스터"; img.style.marginTop="20px";
-  main.append(img, el("div","jd-stripe"));
+  const head=el("header","jd-head"); head.append(el("p","jd-slogan","나와 동료의 안전을 지키는 습관!"), el("h1","jd-title","1분 자기안전")); main.append(head);
+  const tabs=el("div","jd-tabs"); tabs.setAttribute("role","tablist");
+  [["text","글자로 보기","크게 읽기"],["poster","포스터 보기","그림 보며 따라 하기"]].forEach(([k,a,b])=>{
+    const t=el("button","jd-tab"); t.type="button"; t.setAttribute("role","tab"); t.setAttribute("aria-selected",ONE_VIEW===k?"true":"false");
+    t.append(document.createTextNode(a), el("small",null,b));
+    t.onclick=()=>{ ONE_VIEW=k; try{ localStorage.setItem("one-view",k); }catch(e){} render(); };
+    tabs.append(t);
+  });
+  main.append(tabs);
+  document.documentElement.style.setProperty("--fs",JD_FS+"px");
+  if(ONE_VIEW==="text"){
+    const tools=el("div","jd-tools");
+    const dn=el("button","jd-tool","가− 작게"); dn.type="button"; dn.onclick=()=>{ JD_FS=Math.max(16,JD_FS-2); try{localStorage.setItem("jd-fs-b",JD_FS);}catch(e){} document.documentElement.style.setProperty("--fs",JD_FS+"px"); };
+    const up=el("button","jd-tool","가＋ 크게"); up.type="button"; up.onclick=()=>{ JD_FS=Math.min(34,JD_FS+2); try{localStorage.setItem("jd-fs-b",JD_FS);}catch(e){} document.documentElement.style.setProperty("--fs",JD_FS+"px"); };
+    tools.append(dn,up); main.append(tools);
+    const sum=el("div","jd-closing"); sum.style.margin="0 0 12px"; sum.innerHTML='하루 총 <span class="nv">1분</span> = 나를 위한 <span class="nv">50초</span> + 동료를 위한 <span class="red">10초</span><br>하루 6번, 한 번에 10초씩!'; main.append(sum);
+    const ol=el("ol","jd-rules");
+    ONE_STEPS.forEach((r,i)=>{
+      const li=el("li","jd-rule"); li.append(el("span","jd-num",String(i+1)));
+      const tx=el("span","jd-txt"); tx.append(el("span","keep",r[0]), document.createTextNode(" "), el("span","ban","10초"), document.createElement("br"), el("span","sub",r[1]));
+      li.append(tx); ol.append(li);
+    });
+    main.append(ol);
+    const c=el("div","jd-closing"); c.innerHTML='<span class="red">잠깐 멈추고</span> → 주변을 살피고<br>→ 위험하면 조치하고<br>→ <span class="nv">안전을 확보한 후 작업하세요!</span>'; main.append(c);
+  } else {
+    const img=el("img","jd-poster"); img.src="one-minute.jpg"; img.alt="1분 자기안전 실천활동 포스터"; img.style.marginTop="14px"; main.append(img);
+  }
+  main.append(el("div","jd-stripe"));
 }
 
 function renderMenu(main){
