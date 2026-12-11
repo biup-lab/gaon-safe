@@ -46,6 +46,11 @@ main{max-width:640px;margin:0 auto;padding:0 24px 100px}
 .title{margin:12px 0 0;font-size:30px;line-height:1.35;font-weight:900;color:var(--blue);letter-spacing:-1.2px;white-space:nowrap}
 .desc{margin:28px auto 0;max-width:30em;font-size:17px;line-height:1.85;color:var(--sub);word-break:keep-all}
 .desc.pre{white-space:pre-line}
+.desc.long{font-size:15px;line-height:1.6;margin-top:18px}
+.title.long{white-space:normal;font-size:23px;line-height:1.3;letter-spacing:-.5px;max-width:18em;word-break:keep-all}
+.fxl{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:12px auto 0;max-width:340px}
+.fxl button{border:2px solid var(--line);background:var(--page);color:var(--ink);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:700;cursor:pointer}
+.fxl button[aria-pressed="true"]{border-color:var(--blue);color:var(--blue);background:rgba(0,48,135,.07)}
 .mode{display:inline-flex;gap:4px;margin:18px auto 0;padding:4px;border-radius:999px;background:#f1f3f7}
 .mode button{border:0;background:transparent;color:var(--sub);font-size:13.5px;font-weight:700;padding:7px 14px;border-radius:999px;cursor:pointer}
 .mode button[aria-pressed="true"]{background:var(--blue);color:#fff;box-shadow:0 2px 6px rgba(0,48,135,.25)}
@@ -181,7 +186,17 @@ const T = {
 };
 // 기간 한정 고정 문구 (이 날짜까지 모든 사람에게 이 문구만 나오고, 다음 날부터 원래대로 돌아감)
 const FIXED={until:"2026-12-31", c:"12월 문구", t:"1분 자기안전 실천활동",
- d:"나를 위한 50초, 동료를 위한 10초\n오전 작업 전, 휴식 후\n오후 작업 전, 휴식 후\n작업 종료 시, 동료를 위해(상호챙김) 10초씩\n상하좌우앞뒤 확인"};
+ d:"나를 위한 50초, 동료를 위한 10초\n오전 작업전, 휴식후,\n오후 작업전, 휴식 후,\n작업 종료 시, 동료를 위해(상호챙김). 10초씩.\n상하좌우앞뒤 확인."};
+// 12월 문구 나라별 버전 (현장 단톡방 공지 원문 그대로)
+const FIXED_TR={
+ ko:{n:"🇰🇷 한국어", t:FIXED.t, d:FIXED.d},
+ uz:{n:"🇺🇿 O‘zbek", t:"1 daqiqalik o‘z xavfsizligimni ta’minlash amaliyoti",
+  d:"O‘zim uchun 50 soniya, hamkasbim uchun 10 soniya\nErtalabki ishdan oldin, tanaffusdan keyin,\nTushdan keyingi ishdan oldin, tanaffusdan keyin,\nIsh tugaganda, hamkasbim uchun (o‘zaro g‘amxo‘rlik). Har biri 10 soniyadan.\nYuqori, past, chap, o‘ng, old va orqa tomonni tekshiring."},
+ ru:{n:"🇷🇺 Русский", t:"1-минутная практика личной безопасности",
+  d:"50 секунд для себя, 10 секунд для коллеги\nПеред работой утром, после перерыва,\nПеред работой днём, после перерыва,\nПо окончании работы — для коллеги (взаимная забота). По 10 секунд.\nПроверка сверху, снизу, слева, справа, спереди и сзади."},
+ si:{n:"🇱🇰 සිංහල", t:"විනාඩියක පුද්ගලික ආරක්ෂක ක්‍රියාකාරකම",
+  d:"තමන් වෙනුවෙන් තත්පර 50ක්, සගයා වෙනුවෙන් තත්පර 10ක්\nඋදෑසන වැඩ ආරම්භයට පෙර, විවේකයෙන් පසු,\nදහවල් වැඩ ආරම්භයට පෙර, විවේකයෙන් පසු,\nවැඩ අවසානයේ — සගයා වෙනුවෙන් (අන්‍යෝන්‍ය සැලකිල්ල). තත්පර 10 බැගින්.\nඉහළ, පහළ, වම, දකුණ, ඉදිරිය සහ පසුපස පරීක්ෂා කිරීම."}
+};
 const CAT_RU={"12월 문구":"Текст декабря","공통":"Общее","설치":"Монтаж","해체":"Демонтаж","손전달·운반":"Передача и переноска","고소·생명줄":"Высота и страховка","블록 안쪽":"Внутри блока","병행작업":"Совместные работы","여름":"Лето","겨울":"Зима"};
 
 // 계절 추천 기간: 여름 7/1~9/15, 겨울 12~2월
@@ -216,6 +231,8 @@ const daysAgo=s=>Math.round((new Date(TODAY)-new Date(s))/86400000);
 const FIXED_ON=TODAY<=FIXED.until;
 let MODE="fixed"; try{ MODE=localStorage.getItem("gs-mode")||"fixed"; }catch(e){}
 const useFixed=()=>FIXED_ON&&MODE==="fixed";
+let FX_LANG=null; try{ FX_LANG=localStorage.getItem("fx-lang"); }catch(e){}
+if(!FIXED_TR[FX_LANG]) FX_LANG=(LANG==="ru"?"ru":"ko");
 const md=s=>{ const p=s.split("-"); return (+p[1])+"."+(+p[2]); };
 
 function seeded(str){ let h=2166136261; for(const ch of str){ h^=ch.charCodeAt(0); h=Math.imul(h,16777619);} return ()=>{ h^=h<<13; h^=h>>>17; h^=h<<5; return ((h>>>0)%100000)/100000; }; }
@@ -247,7 +264,8 @@ let tt; function toast(m){ const el=document.getElementById("toast"); el.textCon
 async function copyItem(it){
   const ok=await copyText(it.t+"\n"+it.d);
   if(!ok){ toast(L().toastFail); return; }
-  S.log[it.t]=S.log[it.t]||[]; if(!S.log[it.t].includes(TODAY)) S.log[it.t].push(TODAY);
+  const lk=it.logKey||it.t;
+  S.log[lk]=S.log[lk]||[]; if(!S.log[lk].includes(TODAY)) S.log[lk].push(TODAY);
   save(); toast(L().toastOk);
   justCopied=true; render(); clearTimeout(jcTimer); jcTimer=setTimeout(()=>{ justCopied=false; render(); },700);
 }
@@ -271,9 +289,19 @@ const catLabel=c=>LANG==="ru"?c+" · "+(CAT_RU[c]||""):c;
 
 let armed=false, armTimer;
 function renderRisk(main){
-  const fx=useFixed(); const it=fx?FIXED:todayPick(); const done=justCopied;
+  const fx=useFixed(); const tr=FIXED_TR[FX_LANG];
+  const it=fx?{c:FIXED.c,t:tr.t,d:tr.d,logKey:FIXED.t}:todayPick(); const done=justCopied;
   const hero=el("section","hero");
-  hero.append(el("p","date",dateLabel()), el("p","cat",catLabel(it.c)), el("h1","title",it.t), el("p","desc"+(fx?" pre":""),it.d));
+  hero.append(el("p","date",dateLabel()), el("p","cat",catLabel(it.c)), el("h1","title"+(fx&&FX_LANG!=="ko"?" long":""),it.t), el("p","desc"+(fx?" pre":"")+(fx&&FX_LANG!=="ko"?" long":""),it.d));
+  if(fx){
+    const lw=el("div","fxl");
+    Object.keys(FIXED_TR).forEach(k=>{
+      const b=el("button",null,FIXED_TR[k].n); b.type="button"; b.setAttribute("aria-pressed",FX_LANG===k?"true":"false");
+      b.onclick=()=>{ FX_LANG=k; try{ localStorage.setItem("fx-lang",k); }catch(e){} render(); };
+      lw.append(b);
+    });
+    hero.append(lw); window.__fxl=lw;
+  }
   if(FIXED_ON){
     const m=el("div","mode");
     [["fixed",LANG==="ru"?"Декабрь":"12월 문구"],["daily",LANG==="ru"?"Обычный":"위험성평가"]].forEach(([k,n])=>{
@@ -282,6 +310,7 @@ function renderRisk(main){
       m.append(b);
     });
     hero.insertBefore(m, hero.children[1]);
+    if(fx&&window.__fxl) hero.insertBefore(window.__fxl, m.nextSibling);
   }
   const a=el("div","actions");
   const cp=el("button","copy"+(done?" done":"")); cp.type="button";
