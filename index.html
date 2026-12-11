@@ -215,8 +215,10 @@ async function copyItem(it){
   const ok=await copyText(it.t+"\n"+it.d);
   if(!ok){ toast(L().toastFail); return; }
   S.log[it.t]=S.log[it.t]||[]; if(!S.log[it.t].includes(TODAY)) S.log[it.t].push(TODAY);
-  save(); toast(L().toastOk); render();
+  save(); toast(L().toastOk);
+  justCopied=true; render(); clearTimeout(jcTimer); jcTimer=setTimeout(()=>{ justCopied=false; render(); },1500);
 }
+let justCopied=false, jcTimer;
 function el(tag,cls,text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
 const SV_COPY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
 const SV_CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -236,7 +238,7 @@ const catLabel=c=>LANG==="ru"?c+" · "+(CAT_RU[c]||""):c;
 
 let armed=false, armTimer;
 function renderRisk(main){
-  const it=FIXED_ON?FIXED:todayPick(); const done=(S.log[it.t]||[]).includes(TODAY);
+  const it=FIXED_ON?FIXED:todayPick(); const done=justCopied;
   const hero=el("section","hero");
   hero.append(el("p","date",dateLabel()), el("p","cat",catLabel(it.c)), el("h1","title",it.t), el("p","desc"+(FIXED_ON?" pre":""),it.d));
   const a=el("div","actions");
