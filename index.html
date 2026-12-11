@@ -259,7 +259,7 @@ const SV_SWAP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 
 let view="risk";
 const seg=document.getElementById("seg");
-document.querySelectorAll("#seg button, #mainTab").forEach(b=>b.onclick=()=>{ view=b.dataset.v; if(view==="one") ONE_VIEW="poster"; render(); window.scrollTo({top:0}); });
+document.querySelectorAll("#seg button, #mainTab").forEach(b=>b.onclick=()=>{ view=b.dataset.v; if(view==="one") ONE_VIEW="poster"; if(view==="rule") JD_VIEW="crew"; render(); window.scrollTo({top:0}); });
 const LANGS=[["ko","KO","한국어"],["ru","RU","Русский"]]; // 언어 추가 시 여기에 한 줄
 function setLang(k){ LANG=k; try{ localStorage.setItem("jokjang-lang",LANG); }catch(e){} render(); }
 
@@ -323,15 +323,15 @@ const JD_RULES=[
  ["러그 용접","기준 준수","keep"],
  ["밀폐공간","관리기준 준수","keep"]
 ];
-let JD_VIEW="lead"; try{ JD_VIEW=localStorage.getItem("jd-view")||"lead"; }catch(e){}
+let JD_VIEW="crew";   // 1분 자기안전처럼: 누를 때마다 그림(후창자) 먼저
 let JD_FS=16; try{ JD_FS=parseInt(localStorage.getItem("jd-fs-b"))||16; }catch(e){}
 function renderRuleBook(main){
   const head=el("header","jd-head"); head.append(el("p","jd-slogan","안전한 일터! 우리의 약속!"), el("h1","jd-title","절대수칙")); main.append(head);
   const tabs=el("div","jd-tabs"); tabs.setAttribute("role","tablist");
-  [["lead","선창자","글자만 크게 보기"],["crew","후창자","그림 보며 따라 하기"]].forEach(([k,a,b])=>{
+  [["crew","후창자","그림 보며 따라 하기"],["lead","선창자","글자만 크게 보기"]].forEach(([k,a,b])=>{
     const t=el("button","jd-tab"); t.type="button"; t.setAttribute("role","tab"); t.setAttribute("aria-selected",JD_VIEW===k?"true":"false");
     t.append(document.createTextNode(a), el("small",null,b));
-    t.onclick=()=>{ JD_VIEW=k; try{ localStorage.setItem("jd-view",k); }catch(e){} render(); };
+    t.onclick=()=>{ JD_VIEW=k; render(); };
     tabs.append(t);
   });
   main.append(tabs);
