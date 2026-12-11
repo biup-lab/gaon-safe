@@ -46,6 +46,9 @@ main{max-width:640px;margin:0 auto;padding:0 24px 100px}
 .title{margin:12px 0 0;font-size:30px;line-height:1.35;font-weight:900;color:var(--blue);letter-spacing:-1.2px;white-space:nowrap}
 .desc{margin:28px auto 0;max-width:30em;font-size:17px;line-height:1.85;color:var(--sub);word-break:keep-all}
 .desc.pre{white-space:pre-line}
+.mode{display:inline-flex;gap:4px;margin:18px auto 0;padding:4px;border-radius:999px;background:#f1f3f7}
+.mode button{border:0;background:transparent;color:var(--sub);font-size:13.5px;font-weight:700;padding:7px 14px;border-radius:999px;cursor:pointer}
+.mode button[aria-pressed="true"]{background:var(--blue);color:#fff;box-shadow:0 2px 6px rgba(0,48,135,.25)}
 .actions{margin-top:64px;width:100%;max-width:380px;display:flex;align-items:center;gap:10px}
 .copy{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;height:58px;border:0;border-radius:16px;background:var(--btn);color:var(--btn-ink);font-size:17px;font-weight:700;cursor:pointer;transition:background .2s,transform .1s}
 .copy:active{transform:scale(.98)}
@@ -183,6 +186,8 @@ const WD=["일","월","화","수","목","금","토"];
 const lastUsed=t=>{ const a=S.log[t]; return a&&a.length?a.slice().sort().pop():null; };
 const daysAgo=s=>Math.round((new Date(TODAY)-new Date(s))/86400000);
 const FIXED_ON=TODAY<=FIXED.until;
+let MODE="fixed"; try{ MODE=localStorage.getItem("gs-mode")||"fixed"; }catch(e){}
+const useFixed=()=>FIXED_ON&&MODE==="fixed";
 const md=s=>{ const p=s.split("-"); return (+p[1])+"."+(+p[2]); };
 
 function seeded(str){ let h=2166136261; for(const ch of str){ h^=ch.charCodeAt(0); h=Math.imul(h,16777619);} return ()=>{ h^=h<<13; h^=h>>>17; h^=h<<5; return ((h>>>0)%100000)/100000; }; }
@@ -210,13 +215,13 @@ async function copyText(text){
   try{ await navigator.clipboard.writeText(text); return true; }
   catch(e){ const ta=document.createElement("textarea"); ta.value=text; ta.setAttribute("readonly",""); ta.style.position="absolute"; ta.style.left="-9999px"; document.body.appendChild(ta); ta.select(); let ok=false; try{ok=document.execCommand("copy");}catch(_){} ta.remove(); return ok; }
 }
-let tt; function toast(m){ const el=document.getElementById("toast"); el.textContent=m; el.classList.add("show"); clearTimeout(tt); tt=setTimeout(()=>el.classList.remove("show"),1600); }
+let tt; function toast(m){ const el=document.getElementById("toast"); el.textContent=m; el.classList.add("show"); clearTimeout(tt); tt=setTimeout(()=>el.classList.remove("show"),1200); }
 async function copyItem(it){
   const ok=await copyText(it.t+"\n"+it.d);
   if(!ok){ toast(L().toastFail); return; }
   S.log[it.t]=S.log[it.t]||[]; if(!S.log[it.t].includes(TODAY)) S.log[it.t].push(TODAY);
   save(); toast(L().toastOk);
-  justCopied=true; render(); clearTimeout(jcTimer); jcTimer=setTimeout(()=>{ justCopied=false; render(); },1500);
+  justCopied=true; render(); clearTimeout(jcTimer); jcTimer=setTimeout(()=>{ justCopied=false; render(); },700);
 }
 let justCopied=false, jcTimer;
 function el(tag,cls,text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
@@ -238,16 +243,25 @@ const catLabel=c=>LANG==="ru"?c+" · "+(CAT_RU[c]||""):c;
 
 let armed=false, armTimer;
 function renderRisk(main){
-  const it=FIXED_ON?FIXED:todayPick(); const done=justCopied;
+  const fx=useFixed(); const it=fx?FIXED:todayPick(); const done=justCopied;
   const hero=el("section","hero");
-  hero.append(el("p","date",dateLabel()), el("p","cat",catLabel(it.c)), el("h1","title",it.t), el("p","desc"+(FIXED_ON?" pre":""),it.d));
+  hero.append(el("p","date",dateLabel()), el("p","cat",catLabel(it.c)), el("h1","title",it.t), el("p","desc"+(fx?" pre":""),it.d));
+  if(FIXED_ON){
+    const m=el("div","mode");
+    [["fixed",LANG==="ru"?"Декабрь":"12월 필수 문구"],["daily",LANG==="ru"?"Обычный":"기존 문구"]].forEach(([k,n])=>{
+      const b=el("button",null,n); b.type="button"; b.setAttribute("aria-pressed",MODE===k?"true":"false");
+      b.onclick=()=>{ MODE=k; try{ localStorage.setItem("gs-mode",k); }catch(e){} render(); };
+      m.append(b);
+    });
+    hero.insertBefore(m, hero.children[1]);
+  }
   const a=el("div","actions");
   const cp=el("button","copy"+(done?" done":"")); cp.type="button";
   cp.innerHTML=(done?SV_CHECK:SV_COPY)+"<span></span>"; cp.querySelector("span").textContent=done?L().done:L().copy;
   cp.onclick=()=>copyItem(it);
   const sw=el("button","swap"); sw.type="button"; sw.innerHTML=SV_SWAP; sw.setAttribute("aria-label",L().swap);
   sw.onclick=()=>{ skipped.push(it.t); S.pick[TODAY]=choose(skipped); save(); render(); };
-  FIXED_ON?a.append(cp):a.append(cp,sw); hero.append(a);
+  fx?a.append(cp):a.append(cp,sw); hero.append(a);
   const mb=el("button","more",L().recent); mb.type="button"; mb.onclick=()=>{ const t=document.getElementById("recentSec"); if(t) t.scrollIntoView({behavior:"smooth",block:"start"}); }; hero.append(mb);
   main.append(hero);
 
