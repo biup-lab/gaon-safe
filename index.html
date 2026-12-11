@@ -259,7 +259,7 @@ const SV_SWAP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 
 let view="risk";
 const seg=document.getElementById("seg");
-document.querySelectorAll("#seg button, #mainTab").forEach(b=>b.onclick=()=>{ view=b.dataset.v; render(); window.scrollTo({top:0}); });
+document.querySelectorAll("#seg button, #mainTab").forEach(b=>b.onclick=()=>{ view=b.dataset.v; if(view==="one") ONE_VIEW="poster"; render(); window.scrollTo({top:0}); });
 const LANGS=[["ko","KO","한국어"],["ru","RU","Русский"]]; // 언어 추가 시 여기에 한 줄
 function setLang(k){ LANG=k; try{ localStorage.setItem("jokjang-lang",LANG); }catch(e){} render(); }
 
@@ -367,14 +367,14 @@ const ONE_STEPS=[
  ["작업 종료 시","위험방치 점검",["불안전하게 방치된 곳은 없는가?","화기, 가스, 전원 등 잔류 위험요인은 없는가?","다음 작업자가 위험에 노출될 요소는 없는가?"]],
  ["동료를 위해","동료 안전 확인",["건강상태나 컨디션에 이상은 없는가?","작업방법 중 위험한 부분은 없는가?","보호구 착용이나 작업절차 준수는 적절한가?"]]
 ];
-let ONE_VIEW="poster"; try{ ONE_VIEW=localStorage.getItem("one-view")||"poster"; }catch(e){}
+let ONE_VIEW="poster";
 function renderOneMin(main){
   const head=el("header","jd-head"); head.append(el("p","jd-slogan","나와 동료의 안전을 지키는 습관!"), el("h1","jd-title","1분 자기안전")); main.append(head);
   const tabs=el("div","jd-tabs"); tabs.setAttribute("role","tablist");
-  [["text","글자로 보기","크게 읽기"],["poster","포스터 보기","그림 보며 따라 하기"]].forEach(([k,a,b])=>{
+  [["poster","포스터 보기","그림으로 한눈에"],["text","자세히 보기","시점별 확인 질문"]].forEach(([k,a,b])=>{
     const t=el("button","jd-tab"); t.type="button"; t.setAttribute("role","tab"); t.setAttribute("aria-selected",ONE_VIEW===k?"true":"false");
     t.append(document.createTextNode(a), el("small",null,b));
-    t.onclick=()=>{ ONE_VIEW=k; try{ localStorage.setItem("one-view",k); }catch(e){} render(); };
+    t.onclick=()=>{ ONE_VIEW=k; render(); };
     tabs.append(t);
   });
   main.append(tabs);
