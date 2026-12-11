@@ -104,6 +104,10 @@ main{max-width:640px;margin:0 auto;padding:0 24px 100px}
 .jd-txt .keep{color:#1c56c4}
 .jd-txt .sub{font-size:.72em;color:var(--sub);font-weight:700}
 .jd-closing{margin-top:18px;padding:16px;border-radius:12px;border:2px dashed var(--line);text-align:center;font-size:calc(var(--fs,22px) * .85);font-weight:900;line-height:1.5;word-break:keep-all}
+.one-rule{align-items:start}
+.one-tag{display:inline-block;font-size:.58em;font-weight:700;padding:.2em .6em;border-radius:999px;background:#e6edfb;color:var(--blue);vertical-align:.2em}
+.one-q{list-style:disc;margin:.4em 0 0;padding-left:1.05em;font-size:.68em;font-weight:500;color:var(--ink);line-height:1.5}
+.one-q li{margin:.15em 0}
 .jd-closing .red{color:#d7262b}.jd-closing .nv{color:var(--blue)}
 .jd-langs{display:flex;gap:8px;justify-content:center;padding:14px 0 12px;flex-wrap:wrap}
 .jd-chip{border:2px solid var(--line);background:var(--page);color:var(--ink);border-radius:999px;padding:8px 18px;font-size:16px;font-weight:700;cursor:pointer}
@@ -356,12 +360,12 @@ function renderRuleBook(main){
 }
 
 const ONE_STEPS=[
- ["오전 작업 전","장갑 등 보호구 착용 확인"],
- ["오전 휴식 후","보호안경 착용, 작업환경 변화 확인"],
- ["일과 중","안전벨트 등 안전상태 확인"],
- ["오후 작업 전","작업방법과 위험요인 재확인"],
- ["오후 휴식 후","안전화 착용·상태 확인"],
- ["작업 종료 시","동료와 함께 남은 위험요인 점검"]
+ ["오전 작업 전","위험요인 확인",["오늘 작업구역에 개구부, 화재, 낙하물, 가스, 전기 등의 위험요소는 없는가?","어제와 달라진 위험요소(날씨, 주변 작업)는 있는가?"]],
+ ["오전 휴식 후","변화 확인",["작업장 주변에 변동된 사항은 없는가?","다른 팀 작업으로 새롭게 발생한 위험은 없는가?"]],
+ ["오후 작업 전","위험요인 재확인",["오전 작업방법 그대로 작업해도 안전한가?","특별히 주의해야 할 위험요인은?"]],
+ ["오후 휴식 후","변화 재확인",["놓치고 있는 안전절차는 없는가?","서두르거나 익숙함에 의존하고 있지는 않은가?"]],
+ ["작업 종료 시","위험방치 점검",["불안전하게 방치된 곳은 없는가?","화기, 가스, 전원 등 잔류 위험요인은 없는가?","다음 작업자가 위험에 노출될 요소는 없는가?"]],
+ ["동료를 위해","동료 안전 확인",["건강상태나 컨디션에 이상은 없는가?","작업방법 중 위험한 부분은 없는가?","보호구 착용이나 작업절차 준수는 적절한가?"]]
 ];
 let ONE_VIEW="poster"; try{ ONE_VIEW=localStorage.getItem("one-view")||"poster"; }catch(e){}
 function renderOneMin(main){
@@ -380,11 +384,12 @@ function renderOneMin(main){
     const dn=el("button","jd-tool","가− 작게"); dn.type="button"; dn.onclick=()=>{ JD_FS=Math.max(16,JD_FS-2); try{localStorage.setItem("jd-fs-b",JD_FS);}catch(e){} document.documentElement.style.setProperty("--fs",JD_FS+"px"); };
     const up=el("button","jd-tool","가＋ 크게"); up.type="button"; up.onclick=()=>{ JD_FS=Math.min(34,JD_FS+2); try{localStorage.setItem("jd-fs-b",JD_FS);}catch(e){} document.documentElement.style.setProperty("--fs",JD_FS+"px"); };
     tools.append(dn,up); main.append(tools);
-    const sum=el("div","jd-closing"); sum.style.margin="0 0 12px"; sum.innerHTML='하루 총 <span class="nv">1분</span> = 나를 위한 <span class="nv">50초</span> + 동료를 위한 <span class="red">10초</span><br>하루 6번, 한 번에 10초씩!'; main.append(sum);
+    const sum=el("div","jd-closing"); sum.style.margin="0 0 12px"; sum.innerHTML='하루 총 <span class="nv">1분</span> = 나를 위한 <span class="nv">50초</span> + 동료를 위한 <span class="red">10초</span><br>하루 6번, 단 10초의 멈춤'; main.append(sum);
     const ol=el("ol","jd-rules");
     ONE_STEPS.forEach((r,i)=>{
-      const li=el("li","jd-rule"); li.append(el("span","jd-num",String(i+1)));
-      const tx=el("span","jd-txt"); tx.append(el("span","keep",r[0]), document.createTextNode(" "), el("span","ban","10초"), document.createElement("br"), el("span","sub",r[1]));
+      const li=el("li","jd-rule one-rule"); li.append(el("span","jd-num",String(i+1)));
+      const tx=el("span","jd-txt"); tx.append(el("span",i===5?"ban":"keep",r[0]), document.createTextNode(" "), el("span","one-tag",r[1]));
+      const ul=el("ul","one-q"); r[2].forEach(q=>ul.append(el("li",null,q))); tx.append(ul);
       li.append(tx); ol.append(li);
     });
     main.append(ol);
