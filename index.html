@@ -317,7 +317,8 @@ function renderRisk(main){
       const menu=el("div","fxl-menu"); menu.setAttribute("role","listbox");
       Object.keys(FIXED_TR).forEach(k=>{
         const b=el("button",null,FIXED_TR[k].n); b.type="button"; b.setAttribute("role","option"); b.setAttribute("aria-selected",FX_LANG===k?"true":"false");
-        b.onclick=()=>{ FX_LANG=k; FX_OPEN=false; render(); };
+        // 한국어·러시아어를 고르면 사이트 전체 글자도 그 언어로 (우즈베크어·싱할라어는 문구만 바뀜)
+        b.onclick=()=>{ FX_OPEN=false; if(k==="ko"||k==="ru"){ setLang(k); } else { FX_LANG=k; render(); } };
         menu.append(b);
       });
       lw.append(menu);
