@@ -55,7 +55,7 @@ td:first-child,th:first-child{text-align:left}
   <h1>가온안전 관리자</h1>
   <p class="sub">사이트를 쓰는 폰 수와 문구 복사 횟수</p>
 
-  <form class="login" id="login">
+  <form class="login" id="login" hidden>
     <label for="key">관리자 비밀번호</label>
     <input id="key" type="password" autocomplete="current-password" inputmode="text">
     <button class="btn" type="submit">보기</button>
@@ -96,7 +96,8 @@ const LOG_URL="https://script.google.com/macros/s/AKfycbwbPogy8Vohoe2lYIrr8uMc9E
 const LANG_NAME={ko:"한국어",uz:"O‘zbekcha",ru:"Русский",si:"සිංහල"};
 const $=id=>document.getElementById(id);
 const today=()=>{ const d=new Date(Date.now()+9*3600e3); return d.toISOString().slice(0,10); };
-let KEY=""; try{ KEY=localStorage.getItem("gs-admin")||""; }catch(e){}
+// 비밀번호 입력 없이 바로 보기 (구글 시트 코드의 ADMIN_KEY와 같은 값)
+let KEY="2015";
 
 async function load(){
   $("err").textContent="";
@@ -104,8 +105,7 @@ async function load(){
   try{
     const r=await fetch(LOG_URL+"?key="+encodeURIComponent(KEY)+"&t="+Date.now());
     const d=await r.json();
-    if(!d.ok){ $("err").textContent="비밀번호가 맞지 않습니다."; $("login").hidden=false; $("dash").hidden=true; try{localStorage.removeItem("gs-admin");}catch(e){} return; }
-    try{ localStorage.setItem("gs-admin",KEY); }catch(e){}
+    if(!d.ok){ $("err").textContent="구글 시트 쪽 비밀번호가 바뀌어 불러오지 못했습니다."; $("login").hidden=false; $("dash").hidden=true; return; }
     show(d);
   }catch(e){ $("err").textContent="불러오지 못했습니다. 잠시 후 다시 눌러 주세요."; }
 }
@@ -145,7 +145,7 @@ function show(d){
 }
 $("login").addEventListener("submit",e=>{ e.preventDefault(); KEY=$("key").value.trim(); if(!KEY){ $("err").textContent="비밀번호를 입력해 주세요."; return; } load(); });
 $("reload").onclick=load;
-if(KEY) load();
+load();
 </script>
 </body>
 </html>
