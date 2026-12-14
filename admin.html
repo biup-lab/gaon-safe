@@ -65,6 +65,7 @@ td:first-child,th:first-child{text-align:left}
     <p class="err" id="err" role="alert"></p>
   </form>
 
+  <div id="loading" style="margin-top:60px;text-align:center;color:var(--mute);font-size:14px">숫자 불러오는 중…</div>
   <div id="dash" hidden>
     <div class="grid">
       <div class="card"><small>오늘 쓴 폰</small><b id="todayDev">0<span>대</span></b><em id="todayDate"></em></div>
@@ -103,17 +104,18 @@ const today=()=>{ const d=new Date(Date.now()+9*3600e3); return d.toISOString().
 let KEY="2015";
 
 async function load(){
-  $("err").textContent="";
+  $("err").textContent=""; $("upd").textContent="최신 숫자 불러오는 중…"; $("loading").hidden=$("dash").hidden===false;
   if(!LOG_URL){ $("err").textContent="아직 구글 시트와 연결되지 않았습니다."; return; }
   try{
     const r=await fetch(LOG_URL+"?key="+encodeURIComponent(KEY)+"&t="+Date.now());
     const d=await r.json();
     if(!d.ok){ $("err").textContent="구글 시트 쪽 비밀번호가 바뀌어 불러오지 못했습니다."; $("login").hidden=false; $("dash").hidden=true; return; }
+    try{ localStorage.setItem("gs-admin-cache",JSON.stringify(d)); }catch(e){}
     show(d);
-  }catch(e){ $("err").textContent="불러오지 못했습니다. 잠시 후 다시 눌러 주세요."; }
+  }catch(e){ $("loading").hidden=true; $("err").textContent="불러오지 못했습니다. 잠시 후 다시 눌러 주세요."; }
 }
 function show(d){
-  $("login").hidden=true; $("dash").hidden=false;
+  $("login").hidden=true; $("loading").hidden=true; $("dash").hidden=false;
   const t=today(); const td=d.days.find(x=>x.date===t)||{devices:0,copies:0};
   $("todayDev").innerHTML=td.devices+"<span>대</span>"; $("todayCopy").innerHTML=td.copies+"<span>번</span>";
   $("todayDate").textContent=t.slice(5).replace("-","월 ")+"일";
@@ -144,10 +146,12 @@ function show(d){
     row.innerHTML='<span></span><div class="ltrack"><div class="lfill" style="width:'+(n/total*100)+'%"></div></div><span>'+n+'</span>';
     row.firstChild.textContent=LANG_NAME[k]; $("langs").append(row);
   });
-  const u=new Date(d.updated); $("upd").textContent="불러온 시각 "+u.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});
+  const u=new Date(d.updated); $("upd").textContent="기준 시각 "+u.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});
 }
 $("login").addEventListener("submit",e=>{ e.preventDefault(); KEY=$("key").value.trim(); if(!KEY){ $("err").textContent="비밀번호를 입력해 주세요."; return; } load(); });
 $("reload").onclick=load;
+// 지난번 숫자를 먼저 바로 보여 주고, 최신 숫자는 뒤에서 불러와 바꿈
+try{ const c=JSON.parse(localStorage.getItem("gs-admin-cache")||"null"); if(c&&c.ok) show(c); }catch(e){}
 load();
 </script>
 </body>
