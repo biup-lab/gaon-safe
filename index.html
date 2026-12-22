@@ -72,9 +72,11 @@ main{max-width:640px;margin:0 auto;padding:0 24px 100px}
 .swap svg{width:22px;height:22px}
 /* 둥근 입체 복사 버튼 */
 .hero.big{justify-content:flex-start;padding:20px 0 26px}
-.push-area{flex:1;display:flex;align-items:center;justify-content:center;width:100%;padding:26px 0}
-.push{--d:min(252px,calc(100vw - 108px),40svh);padding:25px;border-radius:50%;background:linear-gradient(180deg,#FFFFFF 0%,#E6EBF3 48%,#BCC7D8 100%);box-shadow:0 0 0 1px #D8DFE9,inset 0 2px 2px #fff,inset 0 -3px 5px rgba(60,80,115,.24),0 26px 40px -6px rgba(24,84,180,.28),0 6px 12px rgba(24,84,180,.12)}
-.push.small{--d:184px;padding:18px}
+/* 날짜·선택·버튼을 한 묶음으로 화면 가운데에. 내용 보기를 눌러도 위치가 움직이지 않게 같은 높이 유지 */
+.hero.big .date{margin-top:auto}
+.stage{--d:min(252px,calc(100vw - 108px),40svh);display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:calc(var(--d) + 50px);margin:34px 0 auto}
+.hero.big .bt{margin-top:30px}
+.push{padding:25px;border-radius:50%;background:linear-gradient(180deg,#FFFFFF 0%,#E6EBF3 48%,#BCC7D8 100%);box-shadow:0 0 0 1px #D8DFE9,inset 0 2px 2px #fff,inset 0 -3px 5px rgba(60,80,115,.24),0 26px 40px -6px rgba(24,84,180,.28),0 6px 12px rgba(24,84,180,.12)}
 .push .copy{flex:none;flex-direction:column;gap:0;width:var(--d);height:var(--d);padding:0 18px;border-radius:50%;color:#fff;letter-spacing:-.5px;touch-action:manipulation;
  background:radial-gradient(120% 95% at 50% 4%,#7DB9FF 0%,#3D8BF7 36%,#2270E6 68%,#1757C2 100%);
  box-shadow:inset 0 3px 2px rgba(255,255,255,.6),inset 0 -12px 24px rgba(8,48,130,.36),0 9px 15px rgba(16,66,150,.4),0 0 0 4px #1B55B4;transition:transform .09s,box-shadow .09s}
@@ -82,14 +84,12 @@ main{max-width:640px;margin:0 auto;padding:0 24px 100px}
 .push .copy .k{font-size:32px;font-weight:900;letter-spacing:-1px;line-height:1.2;margin-top:12px;white-space:nowrap;text-shadow:0 2px 3px rgba(8,40,110,.35)}
 .push .copy .n{font-size:15.5px;font-weight:700;line-height:1.35;margin-top:8px;max-width:11.5em;word-break:keep-all;text-shadow:0 1px 2px rgba(8,40,110,.35)}
 .push.ru .copy .k{font-size:27px}.push.ru .copy .n{font-size:13.5px;max-width:13em}
-.push.small .copy svg{width:42px;height:42px}.push.small .copy .k{font-size:25px;margin-top:8px}.push.small .copy .n{display:none}
-.push.small.ru .copy .k{font-size:21px}
 .push .copy:active{transform:scale(.955);box-shadow:inset 0 8px 16px rgba(8,48,130,.42),inset 0 -3px 5px rgba(255,255,255,.18),0 2px 4px rgba(16,66,150,.35),0 0 0 6px #1B55B4}
 .push .copy.done{background:radial-gradient(120% 95% at 50% 4%,#3CC574 0%,#16A052 38%,#0A8541 70%,#066A32 100%);transform:scale(.965);box-shadow:inset 0 8px 16px rgba(0,60,24,.4),inset 0 -3px 5px rgba(255,255,255,.18),0 2px 4px rgba(0,50,20,.35),0 0 0 7px #075C2C}
 .push .copy:focus-visible{outline:3px solid #fff;outline-offset:-10px}
-.words{margin-top:26px}
-.words .cat,.words .title{margin-top:0}.words .title{margin-top:6px;font-size:24px;white-space:normal;word-break:keep-all}
-.words .desc{margin-top:14px;font-size:16px;line-height:1.7}
+.words .cat{margin-top:0}.words .title{margin-top:8px;font-size:26px;white-space:normal;word-break:keep-all}
+.words .desc{margin-top:18px;font-size:17px;line-height:1.8}
+.words .title.long{font-size:21px}.words .desc.long{font-size:14.5px;line-height:1.6;margin-top:14px}
 .bt{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:380px}
 .bt>*{min-width:0;margin:0}
 .bt-b{width:100%;min-height:52px;display:flex;align-items:center;justify-content:center;gap:7px;border:1.5px solid #E3E7ED;border-radius:16px;background:var(--page);color:var(--sub);font-size:15.5px;font-weight:700;letter-spacing:-.4px;padding:6px 8px;line-height:1.25;cursor:pointer}
@@ -126,8 +126,8 @@ main{max-width:640px;margin:0 auto;padding:0 24px 100px}
 
 
 /* 절대수칙 페이지 */
-.jd-head{padding:30px 0 14px;text-align:center}
-.jd-slogan{font-size:15px;font-weight:700;color:var(--sub);margin:0 0 6px}
+.jd-head{padding:44px 0 20px;text-align:center}
+.jd-slogan{text-wrap:balance;font-size:15px;font-weight:700;color:var(--sub);margin:0 0 6px}
 .jd-title.ru{font-family:"Noto Sans KR",sans-serif;font-weight:900;font-size:clamp(30px,8.6vw,44px);line-height:1.15;letter-spacing:-.5px}
 .jd-title{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;font-size:clamp(46px,14vw,72px);line-height:1;margin:0;color:var(--blue);letter-spacing:2px}
 .jd-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -379,13 +379,17 @@ function renderRisk(main){
     });
     hero.append(m);
   }
-  if(SHOW){ const w=el("div","words"); w.append(...card); hero.append(w); }
-  const area=el("div","push-area"), push=el("div","push"+(SHOW?" small":"")+(LANG==="ru"?" ru":""));
-  const cp=el("button","copy"+(done?" done":"")); cp.type="button";
-  cp.innerHTML=done?SV_CHECK:SV_COPY;
-  cp.append(el("span","k",done?L().done:L().copy), el("span","n",done?L().paste:it.t));
-  cp.onclick=()=>copyItem(it);
-  push.append(cp); area.append(push); hero.append(area);
+  const stage=el("div","stage");
+  if(SHOW){ const w=el("div","words"); w.append(...card); stage.append(w); }
+  else{
+    const push=el("div","push"+(LANG==="ru"?" ru":""));
+    const cp=el("button","copy"+(done?" done":"")); cp.type="button";
+    cp.innerHTML=done?SV_CHECK:SV_COPY;
+    cp.append(el("span","k",done?L().done:L().copy), el("span","n",done?L().paste:it.t));
+    cp.onclick=()=>copyItem(it);
+    push.append(cp); stage.append(push);
+  }
+  hero.append(stage);
   const bt=el("div","bt");
   if(fx) bt.append(window.__fxl);
   else{
