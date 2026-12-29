@@ -339,8 +339,8 @@ document.querySelectorAll("#seg button, #mainTab").forEach(b=>b.onclick=()=>{
   if(view==="risk") history.pushState({v:b.dataset.v},""); else history.replaceState({v:b.dataset.v},"");
   goView(b.dataset.v);
 });
-// 연말 안내창: 12월 30~31일에만 앱을 열 때마다 표시, 1월 1일부터 자동으로 안 나옴
-const NOTICE={from:"2026-12-30",until:"2026-12-31"};
+// 연말 안내창: 12월 29~31일에만 앱을 열 때마다 표시, 1월 1일부터 자동으로 안 나옴
+const NOTICE={from:"2026-12-29",until:"2026-12-31"};
 function showNotice(){
   if(TODAY<NOTICE.from||TODAY>NOTICE.until) return;
   const R2=(a,b)=>LANG==="ru"?b:a;
