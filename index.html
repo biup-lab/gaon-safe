@@ -160,6 +160,15 @@ button:focus-visible{outline:3px solid var(--green-2);outline-offset:2px}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media (max-width:360px){.title{font-size:26px}}
 @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+/* 연말 안내창 (12/30~12/31) */
+.nt{position:fixed;inset:0;z-index:500;background:rgba(10,24,54,.5);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+.nt-box{width:100%;max-width:360px;margin:auto;background:#fff;border-radius:28px;padding:34px 22px 22px;text-align:center;box-shadow:0 24px 60px rgba(6,20,50,.35);word-break:keep-all}
+.nt-t{margin:0;font-size:28px;font-weight:900;line-height:1.3;letter-spacing:-1.1px;color:var(--blue)}
+.nt-p{margin:20px 0 0;font-size:18px;line-height:1.65;color:var(--sub)}
+.nt-p b{color:var(--ink);font-weight:700}
+.nt-ok{width:100%;min-height:60px;margin-top:22px;border:0;border-radius:18px;background:#2270E6;color:#fff;font-size:20px;font-weight:900;letter-spacing:-.5px;cursor:pointer}
+.nt-ok:active{background:#1757C2}
+.nt.ru .nt-t{font-size:25px}.nt.ru .nt-p{font-size:15.5px;letter-spacing:-.2px;margin-top:16px}
 #intro{position:fixed;inset:0;z-index:999;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:"Montserrat",sans-serif;cursor:pointer;transition:opacity .4s ease!important}
 #intro.out{opacity:0}
 #intro .lg,#intro .tg{opacity:0;animation:introIn 1.2s ease forwards}
@@ -330,6 +339,23 @@ document.querySelectorAll("#seg button, #mainTab").forEach(b=>b.onclick=()=>{
   if(view==="risk") history.pushState({v:b.dataset.v},""); else history.replaceState({v:b.dataset.v},"");
   goView(b.dataset.v);
 });
+// 연말 안내창: 12월 30~31일에만 앱을 열 때마다 표시, 1월 1일부터 자동으로 안 나옴
+const NOTICE={from:"2026-12-30",until:"2026-12-31"};
+function showNotice(){
+  if(TODAY<NOTICE.from||TODAY>NOTICE.until) return;
+  const R2=(a,b)=>LANG==="ru"?b:a;
+  const w=el("div","nt"+(LANG==="ru"?" ru":"")), x=el("div","nt-box"); w.setAttribute("role","dialog"); w.setAttribute("aria-modal","true"); w.setAttribute("aria-labelledby","ntT");
+  const t=el("h2","nt-t",R2("알려드립니다","Объявление")); t.id="ntT"; x.append(t);
+  [R2("12월 31일까지는<br><b>1분 자기안전 문구</b>가 나옵니다.","До 31 декабря —<br>текст <b>«1 минута безопасности»</b>."),
+   R2("1월 1일부터는<br><b>위험성평가 문구</b>만 나옵니다.","С 1 января —<br>только <b>текст оценки рисков</b>."),
+   R2("300개 문구가 매일 바뀌고<br>휴대폰마다 다른 문구가 나옵니다.","300 текстов меняются каждый день,<br>на каждом телефоне — свой текст.")].forEach(h=>{ const p=el("p","nt-p"); p.innerHTML=h; x.append(p); });
+  const ok=el("button","nt-ok",R2("확인","Понятно")); ok.type="button";
+  const close=()=>{ w.remove(); document.removeEventListener("keydown",esc); }, esc=e=>{ if(e.key==="Escape") close(); };
+  ok.onclick=close;
+  document.addEventListener("keydown",esc);
+  x.append(ok); w.append(x); document.body.append(w);
+}
+showNotice();
 // 앱을 켜 둔 채 날짜가 바뀌면 자동으로 새로고침 (어제 문구가 남지 않게)
 function checkDay(){ if(document.visibilityState!=="visible") return; const d=new Date(); if(d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())!==TODAY) location.reload(); }
 document.addEventListener("visibilitychange",checkDay); window.addEventListener("pageshow",checkDay); window.addEventListener("focus",checkDay);
